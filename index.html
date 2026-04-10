@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cadet Upgrade Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #0b1f3a;
+      color: white;
+      padding: 20px;
+    }
+    .card {
+      background: #132f57;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 500px;
+      margin: auto;
+    }
+    button {
+      display: block;
+      margin: 10px auto;
+      padding: 10px;
+      width: 80%;
+      border: none;
+      border-radius: 5px;
+      background: #1e90ff;
+      color: white;
+      font-size: 16px;
+    }
+    input {
+      padding: 10px;
+      width: 80%;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card" id="game">
+  <h2>Cadet Upgrade</h2>
+  <p>Enter your name to start</p>
+  <input id="name" placeholder="Your name">
+  <button onclick="startGame()">Start Mission</button>
+</div>
+
+<script>
+let score = 0;
+let player = "";
+
+function startGame() {
+  player = document.getElementById("name").value;
+  if(player === "") {
+    alert("Enter your name");
+    return;
+  }
+  showQ1();
+}
+
+function showQ1() {
+  document.getElementById("game").innerHTML = `
+  <h3>Cadet Reyes keeps practicing but not improving.</h3>
+  <p>What is the problem?</p>
+  <button onclick="correct()">No clear goal</button>
+  <button onclick="wrong()">Needs more time</button>
+  <button onclick="wrong()">Bad luck</button>
+  `;
+}
+
+function showQ2() {
+  document.getElementById("game").innerHTML = `
+  <h3>What is missing?</h3>
+  <button onclick="correct2()">Immediate feedback</button>
+  <button onclick="wrong2()">More repetition</button>
+  `;
+}
+
+function showQ3() {
+  document.getElementById("game").innerHTML = `
+  <h3>Choose the best goal:</h3>
+  <button onclick="correct3()">Fix 3 navigation errors in 30 mins</button>
+  <button onclick="wrong3()">Study more</button>
+  `;
+}
+
+function endGame() {
+  document.getElementById("game").innerHTML = `
+  <h2>Mission Complete</h2>
+  <p>Score: ${score}</p>
+  <button onclick="submitData()">Submit Result</button>
+  <button onclick="openForm()">Create Practice Plan</button>
+  `;
+}
+
+function correct() { score+=10; showQ2(); }
+function wrong() { showQ2(); }
+
+function correct2() { score+=10; showQ3(); }
+function wrong2() { showQ3(); }
+
+function correct3() { score+=10; endGame(); }
+function wrong3() { endGame(); }
+
+function submitData() {
+  let url = "YOUR_GOOGLE_FORM_LINK?entry.111="+player+"&entry.222="+score;
+  window.open(url, "_blank");
+}
+
+function openForm() {
+  window.open("YOUR_PRACTICE_PLAN_FORM_LINK", "_blank");
+}
+</script>
+
+</body>
+</html>
