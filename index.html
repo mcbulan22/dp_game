@@ -1,116 +1,205 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Cadet Upgrade Game</title>
+  <title>CADET Simulation</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <style>
     body {
+      margin: 0;
       font-family: Arial;
-      text-align: center;
-      background: #0b1f3a;
-      color: white;
-      padding: 20px;
+      background: #050b18;
+      color: #e6f1ff;
     }
-    .card {
-      background: #132f57;
-      padding: 20px;
-      border-radius: 10px;
-      max-width: 500px;
+
+    .screen {
+      max-width: 700px;
       margin: auto;
+      padding: 20px;
     }
+
+    .panel {
+      background: #0f1c33;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+
     button {
-      display: block;
-      margin: 10px auto;
-      padding: 10px;
-      width: 80%;
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
       border: none;
-      border-radius: 5px;
+      border-radius: 8px;
       background: #1e90ff;
       color: white;
-      font-size: 16px;
+      font-size: 14px;
+      cursor: pointer;
     }
-    input {
-      padding: 10px;
-      width: 80%;
-      margin-bottom: 10px;
+
+    button:hover {
+      background: #3aa0ff;
+    }
+
+    .bar {
+      height: 10px;
+      background: #1b2a44;
+      border-radius: 5px;
+      margin: 5px 0 15px 0;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 10px;
+      background: #00d084;
+    }
+
+    .warning {
+      color: #ffcc00;
+    }
+
+    .danger {
+      color: #ff4d4d;
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: bold;
     }
   </style>
 </head>
 
 <body>
 
-<div class="card" id="game">
-  <h2>Cadet Upgrade</h2>
-  <p>Enter your name to start</p>
-  <input id="name" placeholder="Your name">
-  <button onclick="startGame()">Start Mission</button>
+<div class="screen">
+
+  <div class="panel" id="game">
+    <div class="title">CADET: PRACTICE LOOP SIMULATOR</div>
+    <p>Enter your operator name</p>
+    <input id="name" style="width:100%;padding:10px;">
+    <button onclick="start()">Initialize Simulation</button>
+  </div>
+
 </div>
 
 <script>
-let score = 0;
+
 let player = "";
+let skill = 40;
+let feedback = 30;
+let goal = 20;
+let stage = "start";
 
-function startGame() {
+function render() {
+
+  let status = "";
+
+  if(skill < 30) status += "<p class='danger'>Skill degradation detected</p>";
+  if(feedback < 30) status += "<p class='warning'>Feedback loop weak</p>";
+
+  document.getElementById("game").innerHTML = `
+    <div class="title">Simulation Active</div>
+    <p>Operator: ${player}</p>
+
+    <p>Skill Level</p>
+    <div class="bar"><div class="fill" style="width:${skill}%"></div></div>
+
+    <p>Feedback System</p>
+    <div class="bar"><div class="fill" style="width:${feedback}%"></div></div>
+
+    <p>Goal Clarity</p>
+    <div class="bar"><div class="fill" style="width:${goal}%"></div></div>
+
+    ${status}
+
+    <div class="panel">
+      ${getScenario()}
+    </div>
+  `;
+}
+
+function start() {
   player = document.getElementById("name").value;
-  if(player === "") {
-    alert("Enter your name");
-    return;
+  if(!player) return alert("Enter name");
+  render();
+}
+
+function getScenario() {
+
+  if(stage === "start") {
+    return `
+      <p>Cadet is practicing daily but not improving.</p>
+      <button onclick="choice('A')">Increase repetition only</button>
+      <button onclick="choice('B')">Set clear goal + feedback system</button>
+      <button onclick="choice('C')">Wait for time to improve</button>
+    `;
   }
-  showQ1();
+
+  if(stage === "loop") {
+    return `
+      <p>System detects repetition without improvement.</p>
+      <button onclick="choice('A')">Continue same method</button>
+      <button onclick="choice('B')">Break task into specific goal</button>
+    `;
+  }
+
+  if(stage === "final") {
+    return `
+      <p>Build your own deliberate practice system.</p>
+      <button onclick="finish()">Submit Plan</button>
+    `;
+  }
 }
 
-function showQ1() {
+function choice(c) {
+
+  if(stage === "start") {
+
+    if(c === "B") {
+      skill += 20;
+      feedback += 20;
+      goal += 30;
+      stage = "loop";
+    } else {
+      skill -= 10;
+      feedback -= 10;
+      stage = "loop";
+    }
+
+  } else if(stage === "loop") {
+
+    if(c === "B") {
+      skill += 30;
+      feedback += 30;
+      goal += 30;
+      stage = "final";
+    } else {
+      skill -= 15;
+      feedback -= 10;
+    }
+  }
+
+  render();
+}
+
+function finish() {
+
   document.getElementById("game").innerHTML = `
-  <h3>Cadet Reyes keeps practicing but not improving.</h3>
-  <p>What is the problem?</p>
-  <button onclick="correct()">No clear goal</button>
-  <button onclick="wrong()">Needs more time</button>
-  <button onclick="wrong()">Bad luck</button>
+    <div class="title">Simulation Complete</div>
+    <p>Final Skill: ${skill}</p>
+
+    <p class="panel">
+      Now create your deliberate practice plan.
+    </p>
+
+    <button onclick="openForm()">Open Submission Form</button>
   `;
-}
-
-function showQ2() {
-  document.getElementById("game").innerHTML = `
-  <h3>What is missing?</h3>
-  <button onclick="correct2()">Immediate feedback</button>
-  <button onclick="wrong2()">More repetition</button>
-  `;
-}
-
-function showQ3() {
-  document.getElementById("game").innerHTML = `
-  <h3>Choose the best goal:</h3>
-  <button onclick="correct3()">Fix 3 navigation errors in 30 mins</button>
-  <button onclick="wrong3()">Study more</button>
-  `;
-}
-
-function endGame() {
-  document.getElementById("game").innerHTML = `
-  <h2>Mission Complete</h2>
-  <p>Score: ${score}</p>
-  <button onclick="submitData()">Submit Result</button>
-  <button onclick="openForm()">Create Practice Plan</button>
-  `;
-}
-
-function correct() { score+=10; showQ2(); }
-function wrong() { showQ2(); }
-
-function correct2() { score+=10; showQ3(); }
-function wrong2() { showQ3(); }
-
-function correct3() { score+=10; endGame(); }
-function wrong3() { endGame(); }
-
-function submitData() {
-  let url = "https://docs.google.com/forms/d/1oJszq7DIii2ZJh7KFt723Ie6MsuRRJi8p_xSwexnsac/prefill?entry.111="+player+"&entry.222="+score;
-  window.open(url, "_blank");
 }
 
 function openForm() {
-  window.open("https://docs.google.com/forms/d/e/1FAIpQLScXmbvHX0NtHEwyKqYAZPnubfUxwl-rquSKgxu6rUhLL9dBYA/viewform?usp=publish-editor", "_blank");
+  window.open("YOUR_GOOGLE_FORM_LINK", "_blank");
 }
+
 </script>
 
 </body>
